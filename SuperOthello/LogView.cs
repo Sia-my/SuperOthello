@@ -23,7 +23,7 @@ public class LogView : Control {
         BackColor = Theme.Back;
     }
 
-    private int VisibleLines => Math.Max(1, (Height - HeaderHeight - 6) / LineHeight);
+    private int VisibleLines => Math.Max(1, (int)((Theme.L(Height) - HeaderHeight - 6) / LineHeight));
 
     public void Add(string line) {
         lines.Add(line);
@@ -43,17 +43,16 @@ public class LogView : Control {
     protected override void OnPaint(PaintEventArgs e) {
         var g = e.Graphics;
         g.Clear(BackColor);
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+        Theme.BeginPaint(g);
 
-        var r = new RectangleF(1, 1, Width - 3, Height - 3);
+        var r = new RectangleF(1, 1, Theme.L(Width) - 3, Theme.L(Height) - 3);
         using (var path = Theme.Rounded(r, 12)) {
             using (var fill = new SolidBrush(Theme.Panel)) g.FillPath(fill, path);
             using var pen = new Pen(Theme.Border, 1f);
             g.DrawPath(pen, path);
         }
 
-        using (var hf = Theme.F(9f, FontStyle.Bold))
+        using (var hf = Theme.PF(9f, FontStyle.Bold))
         using (var hb = new SolidBrush(Theme.SubText))
             g.DrawString(scroll > 0 ? $"행동 로그 (지난 기록 보는 중 · 휠을 내리면 최신)" : "행동 로그", hf, hb, 12, 4);
 
@@ -61,20 +60,20 @@ public class LogView : Control {
         int last = lines.Count - 1 - scroll;
         int first = Math.Max(0, last - visible + 1);
 
-        using var font = Theme.F(9.5f);
+        using var font = Theme.PF(9.5f);
         float y = HeaderHeight;
         for (int i = first; i <= last; i++) {
-            DrawLine(g, lines[i], font, 12, y, Width - 30);
+            DrawLine(g, lines[i], font, 12, y, Theme.L(Width) - 30);
             y += LineHeight;
         }
 
         // 얇은 스크롤 표시
         if (lines.Count > visible) {
-            float trackTop = HeaderHeight, trackH = Height - HeaderHeight - 8;
+            float trackTop = HeaderHeight, trackH = Theme.L(Height) - HeaderHeight - 8;
             float thumbH = Math.Max(14, trackH * visible / lines.Count);
             float thumbTop = trackTop + (trackH - thumbH) * first / Math.Max(1, lines.Count - visible);
             using var thumb = new SolidBrush(Theme.Border);
-            using var tp = Theme.Rounded(new RectangleF(Width - 12, thumbTop, 5, thumbH), 2.5f);
+            using var tp = Theme.Rounded(new RectangleF(Theme.L(Width) - 12, thumbTop, 5, thumbH), 2.5f);
             g.FillPath(thumb, tp);
         }
     }

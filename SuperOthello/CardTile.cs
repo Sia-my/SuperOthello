@@ -36,16 +36,15 @@ public class CardTile : Control {
     protected override void OnPaint(PaintEventArgs e) {
         var g = e.Graphics;
         g.Clear(BackColor);
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+        Theme.BeginPaint(g);
 
-        var r = new RectangleF(1.5f, 1.5f, Width - 3, Height - 3);
+        var r = new RectangleF(1.5f, 1.5f, Theme.L(Width) - 3, Theme.L(Height) - 3);
 
         if (card == null) {
             using var empty = Theme.Rounded(r, 10);
             using var dash = new Pen(Theme.Border, 1.2f) { DashStyle = DashStyle.Dash };
             g.DrawPath(dash, empty);
-            using var ef = Theme.F(9f);
+            using var ef = Theme.PF(9f);
             using var eb = new SolidBrush(Theme.Dim);
             var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
             g.DrawString("빈 칸", ef, eb, r, fmt);
@@ -75,11 +74,11 @@ public class CardTile : Control {
         float x = r.X + 14, y = r.Y + 8, w = r.Width - 22;
 
         // 이름 + 분류 배지
-        using (var nf = Theme.F(11f, FontStyle.Bold))
+        using (var nf = Theme.PF(11f, FontStyle.Bold))
         using (var nb = new SolidBrush(Color.FromArgb(alpha, Theme.Text))) {
             g.DrawString(card.Name, nf, nb, x, y);
         }
-        using (var bf = Theme.F(8f, FontStyle.Bold)) {
+        using (var bf = Theme.PF(8f, FontStyle.Bold)) {
             string type = Theme.TypeName(card.Type);
             SizeF ts = g.MeasureString(type, bf);
             Theme.DrawBadge(g, type, bf, Color.FromArgb(alpha, typeColor), new PointF(r.Right - ts.Width - 18, y + 2), out _);
@@ -87,7 +86,7 @@ public class CardTile : Control {
 
         // 설명 (아래 표시가 있으면 그만큼 줄여서, 넘치면 말줄임 · 전체 문장은 툴팁)
         bool footer = selected || blocked;
-        using (var df = Theme.F(8.5f))
+        using (var df = Theme.PF(8.5f))
         using (var db = new SolidBrush(Color.FromArgb(alpha, Theme.SubText))) {
             var fmt = new StringFormat { Trimming = StringTrimming.EllipsisWord };
             float bottom = r.Bottom - (footer ? 24 : 6);
@@ -95,11 +94,11 @@ public class CardTile : Control {
         }
 
         if (selected) {
-            using var sf = Theme.F(8f, FontStyle.Bold);
+            using var sf = Theme.PF(8f, FontStyle.Bold);
             Theme.DrawBadge(g, "선택됨", sf, Theme.Accent, new PointF(x, r.Bottom - 22), out _);
         }
         else if (blocked) {
-            using var sf = Theme.F(8f);
+            using var sf = Theme.PF(8f);
             using var sb = new SolidBrush(Theme.Dim);
             g.DrawString("지금은 사용 불가", sf, sb, x, r.Bottom - 20);
         }

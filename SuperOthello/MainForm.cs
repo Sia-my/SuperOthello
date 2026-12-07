@@ -24,6 +24,7 @@ public class MainForm : Form {
         AddButton("전적 보기", 256, OnRecords);
         AddButton("카드 도감", 316, (_, _) => { using var book = new CardBookForm(records); book.ShowDialog(this); });
         AddButton("종료", 376, (_, _) => Close());
+        Theme.ScaleForm(this);   // 화면 배율에 맞춤
     }
 
     private void AddButton(string text, int top, EventHandler onClick, bool primary = false) {
@@ -38,10 +39,9 @@ public class MainForm : Form {
     protected override void OnPaint(PaintEventArgs e) {
         base.OnPaint(e);
         var g = e.Graphics;
-        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+        Theme.BeginPaint(g);
 
-        float cx = ClientSize.Width / 2f;
+        float cx = Theme.L(ClientSize.Width) / 2f;
         Theme.DrawStone(g, new RectangleF(cx - 46, 34, 52, 52), IsOnStone.Black);
         Theme.DrawStone(g, new RectangleF(cx - 6, 34, 52, 52), IsOnStone.White);
         using (var spark = new SolidBrush(Theme.Accent)) {
@@ -54,15 +54,15 @@ public class MainForm : Form {
         }
 
         var center = new StringFormat { Alignment = StringAlignment.Center };
-        using (var tf = Theme.F(22f, FontStyle.Bold))
+        using (var tf = Theme.PF(22f, FontStyle.Bold))
         using (var tb = new SolidBrush(Theme.Text))
-            g.DrawString("초능력 오셀로", tf, tb, new RectangleF(0, 100, ClientSize.Width, 44), center);
-        using (var sf = Theme.F(10f))
+            g.DrawString("초능력 오셀로", tf, tb, new RectangleF(0, 100, Theme.L(ClientSize.Width), 44), center);
+        using (var sf = Theme.PF(10f))
         using (var sb = new SolidBrush(Theme.SubText))
-            g.DrawString("초능력 패로 판을 뒤집는 점수제 오셀로", sf, sb, new RectangleF(0, 146, ClientSize.Width, 24), center);
-        using (var ff = Theme.F(8.5f))
+            g.DrawString("초능력 패로 판을 뒤집는 점수제 오셀로", sf, sb, new RectangleF(0, 146, Theme.L(ClientSize.Width), 24), center);
+        using (var ff = Theme.PF(8.5f))
         using (var fb = new SolidBrush(Theme.Dim))
-            g.DrawString("소프트웨어 프로젝트 · 팀 리턴즈", ff, fb, new RectangleF(0, ClientSize.Height - 30, ClientSize.Width, 20), center);
+            g.DrawString("소프트웨어 프로젝트 · 팀 리턴즈", ff, fb, new RectangleF(0, Theme.L(ClientSize.Height) - 30, Theme.L(ClientSize.Width), 20), center);
     }
 
     // 전적 DB가 없으면 안내만 (설계서 2.5)

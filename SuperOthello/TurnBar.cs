@@ -33,10 +33,9 @@ public class TurnBar : Control {
     protected override void OnPaint(PaintEventArgs e) {
         var g = e.Graphics;
         g.Clear(BackColor);
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+        Theme.BeginPaint(g);
 
-        var r = new RectangleF(1, 1, Width - 3, Height - 3);
+        var r = new RectangleF(1, 1, Theme.L(Width) - 3, Theme.L(Height) - 3);
         using (var path = Theme.Rounded(r, 12)) {
             using (var fill = new SolidBrush(Theme.Panel)) g.FillPath(fill, path);
             using var pen = new Pen(Theme.Border, 1f);
@@ -45,28 +44,28 @@ public class TurnBar : Control {
 
         float x = 16;
         if (!over) {
-            Theme.DrawStone(g, new RectangleF(x, (Height - 30) / 2f, 30, 30), current);
+            Theme.DrawStone(g, new RectangleF(x, (Theme.L(Height) - 30) / 2f, 30, 30), current);
             x += 42;
         }
 
-        using (var tf = Theme.F(14f, FontStyle.Bold))
+        using (var tf = Theme.PF(14f, FontStyle.Bold))
         using (var tb = new SolidBrush(Theme.Text))
             g.DrawString(title, tf, tb, x, 6);
-        using (var gf = Theme.F(9.5f))
+        using (var gf = Theme.PF(9.5f))
         using (var gb = new SolidBrush(Theme.Accent))
             g.DrawString(guide, gf, gb, x + 1, 32);
 
         // 오른쪽 정보 칩
-        using var lf = Theme.F(8.5f);
-        using var vf = Theme.F(12f, FontStyle.Bold);
+        using var lf = Theme.PF(8.5f);
+        using var vf = Theme.PF(12f, FontStyle.Bold);
         using var lb = new SolidBrush(Theme.SubText);
         using var vb = new SolidBrush(Theme.Text);
-        float cx = Width - ChipsRightMargin;
+        float cx = Theme.L(Width) - ChipsRightMargin;
         for (int i = chips.Length - 1; i >= 0; i--) {
             var (label, value) = chips[i];
             float w = Math.Max(g.MeasureString(label, lf).Width, g.MeasureString(value, vf).Width) + 18;
             cx -= w;
-            var chip = new RectangleF(cx, 8, w, Height - 18);
+            var chip = new RectangleF(cx, 8, w, Theme.L(Height) - 18);
             using (var cp = Theme.Rounded(chip, 8))
             using (var cfill = new SolidBrush(Theme.PanelLight))
                 g.FillPath(cfill, cp);

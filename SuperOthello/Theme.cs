@@ -42,15 +42,45 @@ public static class Theme {
 
     public static string StoneName(IsOnStone stone) => stone == IsOnStone.Black ? "흑" : "백";
 
-    // 글꼴
+    // 화면 배율 (100% = 1, 175% = 1.75). 모든 좌표는 100% 기준으로 쓰고 이 값만큼 키움
+    public static float S { get; } = SystemScale();
+
+    private static float SystemScale() {
+        using var g = Graphics.FromHwnd(IntPtr.Zero);
+        return Math.Max(1f, g.DpiX / 96f);
+    }
+
+    // 글꼴: F는 컨트롤용(포인트, Windows가 배율 적용), PF는 직접 그리기용(100% 기준 픽셀, BeginPaint의 확대로 커짐)
     public const string FontName = "맑은 고딕";
     public static Font F(float size, FontStyle style = FontStyle.Regular) => new(FontName, size, style);
+    public static Font PF(float size, FontStyle style = FontStyle.Regular) => new(FontName, size * 96f / 72f, style, GraphicsUnit.Pixel);
 
-    // 폼 기본 모양
+    // 직접 그리기 시작: 배율만큼 확대해서 100% 기준 좌표로 그릴 수 있게 함
+    public static void BeginPaint(Graphics g) {
+        g.ScaleTransform(S, S);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+    }
+
+    // 100% 기준 크기 (직접 그리는 코드에서 Width·Height 대신 사용)
+    public static float L(int physical) => physical / S;
+
+    // 폼 기본 모양 (크기 조정은 ScaleForm이 직접 함)
     public static void ApplyForm(Form form) {
+        form.AutoScaleMode = AutoScaleMode.None;
         form.BackColor = Back;
         form.ForeColor = Text;
         form.Font = F(10f);
+    }
+
+    // 폼 생성자 끝에서 호출: 100% 기준으로 만든 창 크기와 모든 컨트롤 위치·크기에 배율을 곱함
+    // - 글꼴은 Windows가 이미 배율을 적용하므로 건드리지 않음
+    public static void ScaleForm(Form form) {
+        if (Math.Abs(S - 1f) < 0.01f) return;
+        Size client = form.ClientSize;
+        foreach (Control c in form.Controls)
+            c.Scale(new SizeF(S, S));
+        form.ClientSize = new Size((int)Math.Round(client.Width * S), (int)Math.Round(client.Height * S));
     }
 
     // 평면 버튼. primary면 강조색 채움
@@ -82,7 +112,7 @@ public static class Theme {
         grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
         grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
         grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-        grid.ColumnHeadersHeight = 36;
+        grid.ColumnHeadersHeight = (int)(36 * S);
         grid.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle {
             BackColor = PanelLight, ForeColor = SubText, Font = F(9.5f, FontStyle.Bold),
             SelectionBackColor = PanelLight, SelectionForeColor = SubText,
@@ -94,7 +124,7 @@ public static class Theme {
             Padding = new Padding(6, 0, 6, 0)
         };
         grid.AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle { BackColor = Color.FromArgb(40, 44, 60) };
-        grid.RowTemplate.Height = 34;
+        grid.RowTemplate.Height = (int)(34 * S);
         grid.ReadOnly = true;
         grid.AllowUserToAddRows = false;
         grid.AllowUserToDeleteRows = false;

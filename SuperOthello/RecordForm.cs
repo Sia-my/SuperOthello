@@ -38,7 +38,7 @@ public class RecordForm : Form {
         StartPosition = FormStartPosition.CenterParent;
 
         Theme.StyleGrid(grid);
-        grid.RowTemplate.Height = 30;
+        grid.RowTemplate.Height = (int)(30 * Theme.S);
         grid.Columns.Add("Black", "흑");
         grid.Columns.Add("White", "백");
         grid.Columns.Add("Winner", "승자");
@@ -57,7 +57,7 @@ public class RecordForm : Form {
 
         // 부분 검색 결과 표 (플레이어별 승·패·무·총 경기·승률)
         Theme.StyleGrid(searchGrid);
-        searchGrid.RowTemplate.Height = 30;
+        searchGrid.RowTemplate.Height = (int)(30 * Theme.S);
         searchGrid.BackgroundColor = Theme.Panel;
         searchGrid.Columns.Add("Id", "플레이어 ID");
         searchGrid.Columns.Add("Wins", "승");
@@ -79,15 +79,15 @@ public class RecordForm : Form {
         Controls.AddRange(new Control[] { emptyLabel, grid, idBox, searchButton, statsLabel, searchGrid });
         emptyLabel.BringToFront();
         Load += (_, _) => LoadRecent();
+        Theme.ScaleForm(this);   // 화면 배율에 맞춤
     }
 
     protected override void OnPaint(PaintEventArgs e) {
         base.OnPaint(e);
         var g = e.Graphics;
-        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+        Theme.BeginPaint(g);
 
-        using (var tf = Theme.F(13f, FontStyle.Bold))
+        using (var tf = Theme.PF(13f, FontStyle.Bold))
         using (var tb = new SolidBrush(Theme.Text))
             g.DrawString("최근 10게임", tf, tb, 18, 16);
 
@@ -99,7 +99,7 @@ public class RecordForm : Form {
             g.FillPath(fill, path);
             g.DrawPath(pen, path);
         }
-        using var lf = Theme.F(9f, FontStyle.Bold);
+        using var lf = Theme.PF(9f, FontStyle.Bold);
         using var lb = new SolidBrush(Theme.SubText);
         g.DrawString("플레이어 통계 (ID 일부로 검색)", lf, lb, 34, 414);
     }

@@ -68,6 +68,7 @@ public class GameForm : Form {
         ctrl.GameOver += OnGameOver;
         ctrl.ChooseDiscard = ChooseDiscardDialog;
 
+        Theme.ScaleForm(this);   // 화면 배율에 맞춤
         Shown += (_, _) => ctrl.Start();
     }
 
@@ -296,6 +297,7 @@ public class GameForm : Form {
             tile.CardClicked += c => { chosen = c; dlg.DialogResult = DialogResult.OK; };
             dlg.Controls.Add(tile);
         }
+        Theme.ScaleForm(dlg);
         dlg.ShowDialog(this);
         return chosen;
     }

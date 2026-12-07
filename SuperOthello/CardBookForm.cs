@@ -29,6 +29,7 @@ public class CardBookForm : Form {
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterParent;
+        Theme.ScaleForm(this);   // 화면 배율에 맞춤
     }
 
     // 같은 카드가 덱에 여러 장 있어도 1번만
@@ -57,21 +58,20 @@ public class CardBookForm : Form {
     protected override void OnPaint(PaintEventArgs e) {
         base.OnPaint(e);
         var g = e.Graphics;
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+        Theme.BeginPaint(g);
 
-        using (var tf = Theme.F(14f, FontStyle.Bold))
+        using (var tf = Theme.PF(14f, FontStyle.Bold))
         using (var tb = new SolidBrush(Theme.Text))
             g.DrawString($"카드 도감 · {rows.Count}종", tf, tb, Gap + 2, 14);
-        using (var sf = Theme.F(9.5f))
+        using (var sf = Theme.PF(9.5f))
         using (var sb = new SolidBrush(Theme.SubText))
             g.DrawString("한 턴에 1장, 착수 전에 사용 · 3개 이상 뒤집으면 1장 획득 · 손패는 최대 3장", sf, sb, Gap + 2, 42);
 
-        using var headFont = Theme.F(11f, FontStyle.Bold);
-        using var headSub = Theme.F(8.5f);
-        using var nameFont = Theme.F(11.5f, FontStyle.Bold);
-        using var descFont = Theme.F(9f);
-        using var effFont = Theme.F(8.5f, FontStyle.Bold);
+        using var headFont = Theme.PF(11f, FontStyle.Bold);
+        using var headSub = Theme.PF(8.5f);
+        using var nameFont = Theme.PF(11.5f, FontStyle.Bold);
+        using var descFont = Theme.PF(9f);
+        using var effFont = Theme.PF(8.5f, FontStyle.Bold);
         using var textBrush = new SolidBrush(Theme.Text);
         using var subBrush = new SolidBrush(Theme.SubText);
 

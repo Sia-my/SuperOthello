@@ -107,7 +107,7 @@ public class BoardControl : Control {
             g.FillRectangle(felt, feltRect);
 
         // 좌표 (행동 로그의 (행,열) 번호와 같음)
-        using (var lf = Theme.F(Math.Max(7f, m * 0.42f)))
+        using (var lf = new Font(Theme.FontName, Math.Max(9f, m * 0.55f), GraphicsUnit.Pixel))   // 보드 크기에 비례 (배율과 무관)
         using (var lb = new SolidBrush(Color.FromArgb(170, 200, 225, 205))) {
             var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
             for (int i = 0; i < Board.Size; i++) {

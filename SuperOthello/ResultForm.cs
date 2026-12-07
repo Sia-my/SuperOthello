@@ -41,25 +41,25 @@ public class ResultForm : Form {
         Controls.AddRange(new Control[] { retry, menu });
         AcceptButton = menu;
         CancelButton = menu;   // Esc·창 닫기는 메인 메뉴로
+        Theme.ScaleForm(this);   // 화면 배율에 맞춤
     }
 
     protected override void OnPaint(PaintEventArgs e) {
         base.OnPaint(e);
         var g = e.Graphics;
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+        Theme.BeginPaint(g);
         var center = new StringFormat { Alignment = StringAlignment.Center };
 
         // 승자 문구
-        using (var sub = Theme.F(10f))
+        using (var sub = Theme.PF(10f))
         using (var sb = new SolidBrush(Theme.SubText))
-            g.DrawString("게임 종료", sub, sb, new RectangleF(0, 18, ClientSize.Width, 22), center);
-        using (var hf = Theme.F(20f, FontStyle.Bold))
+            g.DrawString("게임 종료", sub, sb, new RectangleF(0, 18, Theme.L(ClientSize.Width), 22), center);
+        using (var hf = Theme.PF(20f, FontStyle.Bold))
         using (var hb = new SolidBrush(winner == IsOnStone.Empty ? Theme.Text : Theme.Accent))
-            g.DrawString(headline, hf, hb, new RectangleF(0, 40, ClientSize.Width, 40), center);
+            g.DrawString(headline, hf, hb, new RectangleF(0, 40, Theme.L(ClientSize.Width), 40), center);
 
         // 흑·백 점수 카드
-        float cardW = (ClientSize.Width - 60) / 2f, top = 96, cardH = 200;
+        float cardW = (Theme.L(ClientSize.Width) - 60) / 2f, top = 96, cardH = 200;
         for (int i = 0; i < 2; i++) {
             var (slot, stone, score) = sides[i];
             bool won = stone == winner;
@@ -72,13 +72,13 @@ public class ResultForm : Form {
             }
 
             Theme.DrawStone(g, new RectangleF(r.X + 16, r.Y + 16, 34, 34), stone);
-            using (var nf = Theme.F(12f, FontStyle.Bold))
+            using (var nf = Theme.PF(12f, FontStyle.Bold))
             using (var nb = new SolidBrush(Theme.Text)) {
                 var fmt = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
                 g.DrawString(slot.Id, nf, nb, new RectangleF(r.X + 58, r.Y + 22, r.Width - 66, 24), fmt);
             }
             if (won) {
-                using var bf = Theme.F(8.5f, FontStyle.Bold);
+                using var bf = Theme.PF(8.5f, FontStyle.Bold);
                 Theme.DrawBadge(g, "승리", bf, Theme.Accent, new PointF(r.Right - 52, r.Y + 8), out _);
             }
 
@@ -91,9 +91,9 @@ public class ResultForm : Form {
     }
 
     private static void Row(Graphics g, RectangleF card, float y, string label, string value, bool big) {
-        using var lf = Theme.F(big ? 10.5f : 9.5f, big ? FontStyle.Bold : FontStyle.Regular);
+        using var lf = Theme.PF(big ? 10.5f : 9.5f, big ? FontStyle.Bold : FontStyle.Regular);
         using var lb = new SolidBrush(big ? Theme.Text : Theme.SubText);
-        using var vf = Theme.F(big ? 20f : 12f, FontStyle.Bold);
+        using var vf = Theme.PF(big ? 20f : 12f, FontStyle.Bold);
         using var vb = new SolidBrush(Theme.Text);
         g.DrawString(label, lf, lb, card.X + 16, card.Y + y + (big ? 10 : 2));
         var right = new StringFormat { Alignment = StringAlignment.Far };

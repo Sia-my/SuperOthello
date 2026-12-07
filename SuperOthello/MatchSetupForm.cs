@@ -43,6 +43,7 @@ public class MatchSetupForm : Form {
 
         Controls.AddRange(new Control[] { blackPanel, whitePanel, statusLabel, startButton, cancelButton });
         UpdateState();
+        Theme.ScaleForm(this);   // 화면 배율에 맞춤
     }
 
     private void UpdateState() {
@@ -132,19 +133,18 @@ public class MatchSetupForm : Form {
         protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            Theme.BeginPaint(g);
 
             using (var pen = new Pen(Theme.Border, 1f))
-            using (var path = Theme.Rounded(new RectangleF(0.5f, 0.5f, Width - 2, Height - 2), 12))
+            using (var path = Theme.Rounded(new RectangleF(0.5f, 0.5f, Theme.L(Width) - 2, Theme.L(Height) - 2), 12))
                 g.DrawPath(pen, path);
 
             Theme.DrawStone(g, new RectangleF(16, 16, 32, 32), stone);
-            using (var tf = Theme.F(12f, FontStyle.Bold))
+            using (var tf = Theme.PF(12f, FontStyle.Bold))
             using (var tb = new SolidBrush(Theme.Text))
                 g.DrawString(title, tf, tb, 56, 20);
 
-            using var lf = Theme.F(9f);
+            using var lf = Theme.PF(9f);
             using var on = new SolidBrush(Theme.SubText);
             using var off = new SolidBrush(Theme.Dim);
             g.DrawString("ID (1~12자 한글·영문·숫자)", lf, humanRadio.Checked ? on : off, 14, 106);
